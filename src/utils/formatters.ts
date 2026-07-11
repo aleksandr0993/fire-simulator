@@ -31,3 +31,11 @@ export function formatPercent(value: number, decimals = 1): string {
 export function formatAgeRange(range: string): string {
   return range === 'None' ? 'No failures observed' : `Ages ${range}`
 }
+
+export function formatDate(dateStr: string): string {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(new Date(dateStr))
+}

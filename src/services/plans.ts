@@ -54,6 +54,27 @@ export async function countUserPlans(userId: string): Promise<number> {
   return count ?? 0
 }
 
+export async function setDefaultPlan(userId: string, planId: string): Promise<void> {
+  const supabase = getSupabase()
+  if (!supabase) throw new Error('Supabase not configured')
+
+  const { error: clearError } = await supabase
+    .from('plans')
+    .update({ is_default: false })
+    .eq('user_id', userId)
+    .neq('id', planId)
+
+  if (clearError) throw clearError
+
+  const { error: setError } = await supabase
+    .from('plans')
+    .update({ is_default: true })
+    .eq('id', planId)
+    .eq('user_id', userId)
+
+  if (setError) throw setError
+}
+
 export async function createPlan(
   userId: string,
   inputs: SimulationInputs,
@@ -70,13 +91,23 @@ export async function createPlan(
       name,
       inputs: inputs as unknown as Record<string, unknown>,
       scenario_type: scenarioType,
-      is_default: true,
+      is_default: false,
     })
     .select()
     .single()
 
   if (error) throw error
-  return mapPlanRow(data)
+  const plan = mapPlanRow(data)
+  await setDefaultPlan(userId, plan.id)
+  return { ...plan, is_default: true }
+}
+
+export async function deletePlan(planId: string): Promise<void> {
+  const supabase = getSupabase()
+  if (!supabase) throw new Error('Supabase not configured')
+
+  const { error } = await supabase.from('plans').delete().eq('id', planId)
+  if (error) throw error
 }
 
 export async function updatePlan(

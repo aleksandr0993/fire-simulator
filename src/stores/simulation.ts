@@ -6,6 +6,7 @@ import { runSensitivityAnalysis, type SensitivityResult } from '@/simulation/sen
 import type { ScenarioType, SimulationInputs, SimulationResult } from '@/simulation/types'
 import { DEFAULT_INPUTS } from '@/demo/demoData'
 import { usePlansStore } from './plans'
+import type { PersistPlanOptions } from './plans'
 import { useAuthStore } from './auth'
 
 interface ScenarioState {
@@ -26,7 +27,7 @@ export const useSimulationStore = defineStore('simulation', () => {
 
   const presets = SCENARIO_PRESETS
 
-  async function run() {
+  async function run(persistOptions?: PersistPlanOptions) {
     running.value = true
     try {
       const preset = presets.find((p) => p.id === activeScenario.value) ?? presets[0]
@@ -43,6 +44,7 @@ export const useSimulationStore = defineStore('simulation', () => {
           scenarioInputs,
           activeScenario.value,
           result.value,
+          persistOptions,
         )
       }
     } finally {

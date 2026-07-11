@@ -4,6 +4,7 @@ import type { Currency, SimulationInputs } from '@/simulation/types'
 
 const props = defineProps<{
   initial?: SimulationInputs
+  submitting?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -162,9 +163,10 @@ function handleSubmit() {
 
   <button
     type="submit"
-    class="rounded-lg bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700"
+    class="rounded-lg bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+    :disabled="props.submitting"
   >
-    Run simulation
+    {{ props.submitting ? 'Running…' : 'Run simulation' }}
   </button>
   </form>
 </template>
